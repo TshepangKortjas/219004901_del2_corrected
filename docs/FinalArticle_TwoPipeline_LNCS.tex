@@ -1,0 +1,60 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{url}
+
+\begin{document}
+
+\title{Two-Pipeline Sport Highlight Extraction Using Semantic Scoring and Motion Baseline Comparison}
+\titlerunning{Two-Pipeline Sport Highlight Extraction}
+\author{T. Kortjas}
+\authorrunning{T. Kortjas}
+\institute{Biometrics (IT28X07), Academy of Computer Science and Software Engineering,\\ University of Johannesburg\\ Student No: 219004901}
+\maketitle
+
+\begin{abstract}
+Sport highlight extraction aims to identify meaningful moments from longer sport videos. This paper presents a two-pipeline prototype for sport highlight extraction. Pipeline 1 combines object detection, action relevance estimation, temporal scoring, smoothing, and segment selection. Pipeline 2 is a motion-energy baseline that selects candidate highlights using frame-to-frame visual change. The two-pipeline design allows the semantic pipeline to be compared against a simpler baseline. The system generates score CSVs, score graphs, score tables, selected timestamps, highlight videos, and optional precision, recall, and F1-score results when manual labels are provided.
+\keywords{Sport highlight extraction \and Video summarisation \and Object detection \and Motion baseline \and Evaluation metrics}
+\end{abstract}
+
+\section{Introduction}
+Sport videos often contain long periods of ordinary play and a smaller number of high-value moments. Manual highlight selection is time-consuming and subjective. This project addresses the task of producing candidate highlight time intervals from an uploaded sport video. The output includes not only highlight videos, but also score tables, graphs, timestamps, and comparison metrics.
+
+\section{Similar Work}
+Sport highlight extraction has been approached using low-level audio and motion cues, video summarisation benchmarks such as SumMe and TVSum, and learning-based sequence models such as LSTMs and transformers. Low-level methods are practical but may miss semantic meaning. Learning-based methods can be powerful but usually require larger datasets and more computation. This project implements a semantic pipeline and compares it with a motion-energy baseline.
+
+\section{Experiment Setup}
+The system accepts uploaded sport videos and stores outputs in structured folders. Pipeline 1 uses YOLOv8n for object detection only. Action relevance is estimated separately from short clips. Pipeline 2 uses grayscale frame differences as a motion-energy baseline. When manual labels are available, precision, recall, and F1-score are computed.
+
+\section{Methods}
+Pipeline 1 computes an Object Relevance Score:
+\begin{equation}
+ORS(t)=0.4P(t)+0.4B(t)+0.2C(t),
+\end{equation}
+where $P(t)$ is normalised person count, $B(t)$ is sport-object presence, and $C(t)$ is mean detection confidence. Action Relevance Score is estimated from short clips. The final Highlight Score is:
+\begin{equation}
+HS(t)=0.5ORS(t)+0.5ARS(t).
+\end{equation}
+The score is smoothed and the top 15\% of moments are selected.
+
+Pipeline 2 computes:
+\begin{equation}
+M(t)=\text{mean}(|G_t-G_{t-1}|),
+\end{equation}
+where $G_t$ is the grayscale sampled frame at time $t$. The motion score is smoothed and the top 15\% of moments are selected.
+
+\section{Results and Error Analysis}
+The corrected prototype generates outputs for both pipelines. If labels are supplied, it reports precision, recall, F1-score, summary ratio, and number of selected segments. Pipeline 1 is expected to be more explainable because each selected moment can be traced to object relevance, action relevance, and the final Highlight Score. Pipeline 2 provides a useful baseline because it shows what happens when only low-level motion is used.
+
+\section{Conclusion and Future Work}
+The corrected system provides a more complete experimental structure by including two pipelines, comparison metrics, parameter optimisation, and clearer algorithm details. Future work should include stronger sport-specific action recognition, improved ball tracking, and evaluation on larger human-labelled datasets.
+
+\begin{thebibliography}{10}
+\bibitem{gygli2014} Gygli, M., Grabner, H., Riemenschneider, H., Van Gool, L.: Creating summaries from user videos. ECCV (2014)
+\bibitem{song2015} Song, Y., Vallmitjana, J., Stent, A., Jaimes, A.: TVSum: Summarizing web videos using titles. CVPR (2015)
+\bibitem{redmon2016} Redmon, J., Divvala, S., Girshick, R., Farhadi, A.: You only look once: Unified, real-time object detection. CVPR (2016)
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,18 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+outputs/
+data/raw/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+.streamlit/
+.DS_Store
+
+# Optional: ignore large model files if GitHub rejects them
+# yolov8n.pt

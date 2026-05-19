@@ -1,0 +1,5 @@
+For offline use, copy yolov8n.pt into either:
+1. src/yolov8n.pt
+2. models/yolov8n.pt
+
+If the file is not present, Ultralytics may try to download it on first run.
